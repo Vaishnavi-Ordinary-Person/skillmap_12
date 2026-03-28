@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Skill-to-Industry Gap Detector</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --yellow:   #c8c64b;
+    --sky:      #4ab7e0;
+    --navy:     #0d173b;
+    --sage:     #84ac64;
+    --sand:     #c2c19f;
+    --teal:     #2d6668;
+    --white:    #ffffff;
+    --offwhite: #f7f8f3;
+    --text:     #1a1f2e;
+    --muted:    #6b7280;
+    --border:   #e4e6dc;
+  }
+
+  body {
+    font-family: 'Open Sans', sans-serif;
+    background: var(--offwhite);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: var(--text);
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--navy);
+    padding: 0 48px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+    position: relative;
+  }
+
+  .logo-mark svg { width: 32px; height: 32px; }
+
+  .logo-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: 0.04em;
+  }
+
+  .logo-text span { color: var(--sky); }
+
+  .header-tag {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--sand);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ── Hero strip ── */
+  .hero-strip {
+    background: var(--teal);
+    padding: 36px 48px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-strip::before {
+    content: '';
+    position: absolute;
+    right: -60px; top: -60px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: rgba(74,183,224,0.12);
+    pointer-events: none;
+  }
+
+  .hero-strip::after {
+    content: '';
+    position: absolute;
+    right: 80px; bottom: -80px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(200,198,75,0.1);
+    pointer-events: none;
+  }
+
+  .hero-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-bottom: 8px;
+  }
+
+  .hero-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .hero-sub {
+    font-size: 13.5px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.7);
+    max-width: 500px;
+    line-height: 1.6;
+  }
+
+  /* ── Steps pill ── */
+  .steps-bar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 48px;
+    display: flex;
+    gap: 0;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 0;
+    margin-right: 32px;
+    border-bottom: 2px solid transparent;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: default;
+    transition: color 0.2s;
+  }
+
+  .step-item.active {
+    color: var(--teal);
+    border-bottom-color: var(--teal);
+  }
+
+  .step-item.done {
+    color: var(--sage);
+  }
+
+  .step-dot {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700;
+    background: var(--border);
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .step-item.active .step-dot {
+    background: var(--teal);
+    color: var(--white);
+  }
+
+  .step-item.done .step-dot {
+    background: var(--sage);
+    color: var(--white);
+  }
+
+  /* ── Main layout ── */
+  .main {
+    flex: 1;
+    padding: 40px 48px;
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 36px 40px;
+    margin-bottom: 20px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .card-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .card-icon.yellow { background: rgba(200,198,75,0.15); }
+  .card-icon.sky    { background: rgba(74,183,224,0.15); }
+  .card-icon.teal   { background: rgba(45,102,104,0.12); }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  .card-desc {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* ── Form fields ── */
+  .field { margin-bottom: 22px; }
+
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 7px;
+    letter-spacing: 0.02em;
+  }
+
+  label .optional {
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 11px;
+    margin-left: 4px;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  textarea,
+  select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 13.5px;
+    color: var(--text);
+    background: var(--offwhite);
+    outline: none;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    -webkit-appearance: none;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--sky);
+    box-shadow: 0 0 0 3px rgba(74,183,224,0.15);
+    background: var(--white);
+  }
+
+  textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 40px;
+    cursor: pointer;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  /* ── Skill tag input ── */
+  .tag-area {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--offwhite);
+    padding: 8px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 48px;
+    align-items: flex-start;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    cursor: text;
+  }
+
+  .tag-area:focus-within {
+    border-color: var(--sky);
+    box-shadow: 0 0 0 3px rgba(74,183,224,0.15);
+    background: var(--white);
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--teal);
+    color: var(--white);
+    animation: tagIn 0.18s ease;
+  }
+
+  @keyframes tagIn {
+    from { opacity:0; transform: scale(0.85); }
+    to   { opacity:1; transform: scale(1); }
+  }
+
+  .tag-remove {
+    cursor: pointer;
+    opacity: 0.65;
+    font-size: 13px;
+    line-height: 1;
+    transition: opacity 0.15s;
+    background: none; border: none; color: inherit; padding: 0;
+  }
+  .tag-remove:hover { opacity: 1; }
+
+  .tag-input {
+    flex: 1;
+    min-width: 120px;
+    border: none;
+    outline: none;
+    font-size: 13px;
+    font-family: 'Open Sans', sans-serif;
+    color: var(--text);
+    background: transparent;
+    padding: 2px 4px;
+  }
+
+  .tag-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+    line-height: 1.5;
+  }
+
+  /* ── Level selector ── */
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .level-btn {
+    padding: 9px 8px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--offwhite);
+    font-family: 'Open Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.18s;
+  }
+
+  .level-btn:hover { border-color: var(--sky); color: var(--teal); }
+
+  .level-btn.selected {
+    border-color: var(--teal);
+    background: var(--teal);
+    color: var(--white);
+  }
+
+  /* ── Role cards ── */
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .role-card {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 12px;
+    cursor: pointer;
+    text-align: center;
+    background: var(--offwhite);
+    transition: all 0.18s;
+    position: relative;
+  }
+
+  .role-card:hover {
+    border-color: var(--sky);
+    background: rgba(74,183,224,0.05);
+  }
+
+  .role-card.selected {
+    border-color: var(--teal);
+    background: rgba(45,102,104,0.07);
+  }
+
+  .role-card.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 7px; right: 9px;
+    width: 16px; height: 16px;
+    background: var(--teal);
+    color: white;
+    border-radius: 50%;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 16px;
+  }
+
+  .role-emoji { font-size: 22px; margin-bottom: 6px; display: block; }
+
+  .role-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.3;
+  }
+
+  .role-badge {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(132,172,100,0.15);
+    color: var(--sage);
+  }
+
+  /* ── Divider ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 24px 0;
+  }
+
+  /* ── Bottom action bar ── */
+  .action-bar {
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    padding: 18px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    bottom: 0;
+  }
+
+  .action-hint {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .action-hint strong {
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  .btn-group { display: flex; gap: 10px; }
+
+  .btn {
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.18s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-ghost:hover { border-color: var(--sand); color: var(--text); }
+
+  .btn-primary {
+    background: var(--teal);
+    color: var(--white);
+    box-shadow: 0 2px 8px rgba(45,102,104,0.25);
+  }
+  .btn-primary:hover {
+    background: #235254;
+    box-shadow: 0 4px 14px rgba(45,102,104,0.3);
+    transform: translateY(-1px);
+  }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* ── Color accent bar top ── */
+  .accent-bar {
+    height: 4px;
+    background: linear-gradient(90deg, var(--yellow) 0%, var(--sky) 30%, var(--sage) 60%, var(--teal) 100%);
+  }
+
+  /* ── Progress fill ── */
+  .progress-wrap {
+    background: var(--border);
+    border-radius: 4px;
+    height: 4px;
+    margin-top: 20px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 33%;
+    background: linear-gradient(90deg, var(--teal), var(--sky));
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 80px; right: 30px;
+    background: var(--navy);
+    color: var(--white);
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s ease;
+    pointer-events: none;
+    z-index: 999;
+    border-left: 3px solid var(--sage);
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 680px) {
+    header, .hero-strip, .main, .action-bar { padding-left: 20px; padding-right: 20px; }
+    .steps-bar { padding: 0 20px; }
+    .role-grid { grid-template-columns: repeat(2,1fr); }
+    .two-col { grid-template-columns: 1fr; }
+    .level-grid { grid-template-columns: repeat(2,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="accent-bar"></div>
+
+<!-- Header -->
+<header>
+  <a class="logo" href="#">
+    <div class="logo-mark">
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="2" width="28" height="28" rx="6" stroke="#4ab7e0" stroke-width="1.5"/>
+        <path d="M10 22 L16 10 L22 22" stroke="#c8c64b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M12 18 L20 18" stroke="#84ac64" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <span class="logo-text">Skill<span>Gap</span> Detector</span>
+  </a>
+  <span class="header-tag">AI · Analytics · Career Intelligence</span>
+</header>
+
+<!-- Hero -->
+<div class="hero-strip">
+  <div class="hero-label">Step 1 of 3 — Profile Setup</div>
+  <div class="hero-title">Tell us about your skills</div>
+  <div class="hero-sub">Enter your current skills and the role you're targeting. We'll detect the gap and build your roadmap.</div>
+  <div class="progress-wrap">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<!-- Steps bar -->
+<div class="steps-bar">
+  <div class="step-item active">
+    <div class="step-dot">1</div> Profile
+  </div>
+  <div class="step-item">
+    <div class="step-dot">2</div> Gap Analysis
+  </div>
+  <div class="step-item">
+    <div class="step-dot">3</div> Roadmap
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- Basic info card -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon yellow">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c8c64b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="card-title">Basic Information</div>
+        <div class="card-desc">Your name and current academic background</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="fullName" placeholder="e.g. Vasanth Kumar" />
+      </div>
+      <div class="field">
+        <label>Email <span class="optional">(optional)</span></label>
+        <input type="email" id="email" placeholder="you@example.com" />
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label>Degree / Program</label>
+        <select id="degree">
+          <option value="">Select your degree</option>
+          <option>B.Tech / B.E (Computer Science)</option>
+          <option>B.Tech / B.E (Electronics)</option>
+          <option>B.Tech / B.E (Other)</option>
+          <option>BCA / BSc Computer Science</option>
+          <option>MCA / M.Tech</option>
+          <option>MBA (Tech)</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Year of Study</label>
+        <select id="year">
+          <option value="">Select year</option>
+          <option>1st Year</option>
+          <option>2nd Year</option>
+          <option>3rd Year</option>
+          <option>Final Year</option>
+          <option>Graduate / Alumni</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skills card -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon sky">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ab7e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+        </svg>
+      </div>
+      <div>
+        <div class="card-title">Your Current Skills</div>
+        <div class="card-desc">Type a skill and press Enter or comma to add</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Technical Skills</label>
+      <div class="tag-area" id="techTagArea" onclick="document.getElementById('techInput').focus()">
+        <input class="tag-input" id="techInput" placeholder="e.g. Python, SQL, React…" autocomplete="off"/>
+      </div>
+      <div class="tag-hint">Press <strong>Enter</strong> or <strong>,</strong> to add a skill. Click × to remove.</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <label>Completed Courses <span class="optional">(optional)</span></label>
+      <div class="tag-area" id="courseTagArea" onclick="document.getElementById('courseInput').focus()">
+        <input class="tag-input" id="courseInput" placeholder="e.g. ML Specialization, DSA Bootcamp…" autocomplete="off"/>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Projects Done <span class="optional">(optional)</span></label>
+      <textarea id="projects" placeholder="Briefly describe your projects — e.g. Built a sentiment analysis model, Made a CRUD app with React…"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Overall Skill Level</label>
+      <div class="level-grid" id="levelGrid">
+        <button class="level-btn" onclick="selectLevel(this)" data-value="beginner">Beginner</button>
+        <button class="level-btn" onclick="selectLevel(this)" data-value="elementary">Elementary</button>
+        <button class="level-btn selected" onclick="selectLevel(this)" data-value="intermediate">Intermediate</button>
+        <button class="level-btn" onclick="selectLevel(this)" data-value="advanced">Advanced</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Target Role card -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon teal">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2d6668" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+        </svg>
+      </div>
+      <div>
+        <div class="card-title">Target Industry Role</div>
+        <div class="card-desc">Pick the role you want to land — we'll map the gap</div>
+      </div>
+    </div>
+
+    <div class="role-grid" id="roleGrid">
+      <div class="role-card" onclick="selectRole(this)" data-value="data_scientist">
+        <span class="role-emoji">📊</span>
+        <div class="role-name">Data Scientist</div>
+        <span class="role-badge">Very High Demand</span>
+      </div>
+      <div class="role-card selected" onclick="selectRole(this)" data-value="ai_engineer">
+        <span class="role-emoji">🤖</span>
+        <div class="role-name">AI Engineer</div>
+        <span class="role-badge">Very High Demand</span>
+      </div>
+      <div class="role-card" onclick="selectRole(this)" data-value="software_developer">
+        <span class="role-emoji">💻</span>
+        <div class="role-name">Software Developer</div>
+        <span class="role-badge">High Demand</span>
+      </div>
+      <div class="role-card" onclick="selectRole(this)" data-value="iot_engineer">
+        <span class="role-emoji">📡</span>
+        <div class="role-name">IoT Engineer</div>
+        <span class="role-badge">High Demand</span>
+      </div>
+      <div class="role-card" onclick="selectRole(this)" data-value="ml_engineer">
+        <span class="role-emoji">⚙️</span>
+        <div class="role-name">ML Engineer</div>
+        <span class="role-badge">Very High Demand</span>
+      </div>
+      <div class="role-card" onclick="selectRole(this)" data-value="data_analyst">
+        <span class="role-emoji">📈</span>
+        <div class="role-name">Data Analyst</div>
+        <span class="role-badge">High Demand</span>
+      </div>
+      <div class="role-card" onclick="selectRole(this)" data-value="cybersecurity_analyst">
+        <span class="role-emoji">🔐</span>
+        <div class="role-name">Cybersecurity Analyst</div>
+        <span class="role-badge">Very High Demand</span>
+      </div>
+      <div class="role-card" onclick="selectRole(this)" data-value="cloud_engineer">
+        <span class="role-emoji">☁️</span>
+        <div class="role-name">Cloud Engineer</div>
+        <span class="role-badge">Very High Demand</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- Action bar -->
+<div class="action-bar">
+  <div class="action-hint">All fields marked without <span style="color:var(--muted)">optional</span> are required</div>
+  <div class="btn-group">
+    <button class="btn btn-ghost" onclick="clearForm()">Clear</button>
+    <button class="btn btn-primary" onclick="submitForm()">Detect Skill Gap →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── Tag input logic ──
+  const techTags = [];
+  const courseTags = [];
+
+  function setupTagInput(inputId, areaId, tagsArr, colorVar) {
+    const input = document.getElementById(inputId);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        addTag(inputId, areaId, tagsArr, input.value.replace(',','').trim());
+      } else if (e.key === 'Backspace' && input.value === '' && tagsArr.length) {
+        removeTag(areaId, tagsArr, tagsArr.length - 1);
+      }
+    });
+    input.addEventListener('blur', () => {
+      if (input.value.trim()) addTag(inputId, areaId, tagsArr, input.value.replace(',','').trim());
+    });
+  }
+
+  function addTag(inputId, areaId, tagsArr, val) {
+    if (!val || tagsArr.find(t => t.toLowerCase() === val.toLowerCase())) return;
+    tagsArr.push(val);
+    renderTags(areaId, tagsArr, inputId);
+    document.getElementById(inputId).value = '';
+    updateProgress();
+  }
+
+  function removeTag(areaId, tagsArr, idx) {
+    tagsArr.splice(idx, 1);
+    const inputId = areaId === 'techTagArea' ? 'techInput' : 'courseInput';
+    renderTags(areaId, tagsArr, inputId);
+    updateProgress();
+  }
+
+  function renderTags(areaId, tagsArr, inputId) {
+    const area = document.getElementById(areaId);
+    const input = document.getElementById(inputId);
+    area.innerHTML = '';
+    tagsArr.forEach((t, i) => {
+      const tag = document.createElement('div');
+      tag.className = 'tag';
+      tag.innerHTML = `${t}<button class="tag-remove" onclick="removeTag('${areaId}', ${areaId === 'techTagArea' ? 'techTags' : 'courseTags'}, ${i})">×</button>`;
+      area.appendChild(tag);
+    });
+    area.appendChild(input);
+    input.focus();
+  }
+
+  setupTagInput('techInput', 'techTagArea', techTags);
+  setupTagInput('courseInput', 'courseTagArea', courseTags);
+
+  // ── Level selector ──
+  let selectedLevel = 'intermediate';
+  function selectLevel(btn) {
+    document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedLevel = btn.dataset.value;
+  }
+
+  // ── Role selector ──
+  let selectedRole = 'ai_engineer';
+  function selectRole(card) {
+    document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedRole = card.dataset.value;
+  }
+
+  // ── Progress ──
+  function updateProgress() {
+    const name = document.getElementById('fullName').value.trim();
+    const deg  = document.getElementById('degree').value;
+    const skills = techTags.length;
+    let score = 0;
+    if (name)    score += 34;
+    if (deg)     score += 33;
+    if (skills)  score += 33;
+    document.getElementById('progressFill').style.width = Math.max(5, score) + '%';
+  }
+
+  ['fullName','email','degree','year','projects'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateProgress);
+  });
+
+  // ── Submit ──
+  async function submitForm() {
+    const name   = document.getElementById('fullName').value.trim();
+    const degree = document.getElementById('degree').value;
+
+    if (!name)                 { showToast('Please enter your name'); return; }
+    if (!degree)               { showToast('Please select your degree'); return; }
+    if (techTags.length === 0) { showToast('Add at least one skill'); return; }
+    if (!selectedRole)         { showToast('Select a target role'); return; }
+
+    const profile = {
+      name, degree,
+      year:       document.getElementById('year').value,
+      email:      document.getElementById('email').value,
+      skills:     [...techTags],
+      courses:    [...courseTags],
+      projects:   document.getElementById('projects').value,
+      level:      selectedLevel,
+      targetRole: selectedRole
+    };
+
+    document.querySelector('.btn-primary').textContent = 'Analysing...';
+    document.querySelector('.btn-primary').disabled    = true;
+    document.getElementById('progressFill').style.width = '80%';
+
+    try {
+      const res  = await fetch('/analyze', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(profile)
+      });
+      const data = await res.json();
+      sessionStorage.setItem('gapResult', JSON.stringify(data));
+      document.getElementById('progressFill').style.width = '100%';
+      setTimeout(() => { window.location.href = '/results.html'; }, 300);
+    } catch(err) {
+      showToast('Server error — is app.py running?');
+      document.querySelector('.btn-primary').textContent = 'Detect Skill Gap →';
+      document.querySelector('.btn-primary').disabled    = false;
+    }
+  }
+
+  // ── Clear ──
+  function clearForm() {
+    ['fullName','email','degree','year','projects'].forEach(id => document.getElementById(id).value = '');
+    techTags.length = 0;
+    courseTags.length = 0;
+    renderTags('techTagArea', techTags, 'techInput');
+    renderTags('courseTagArea', courseTags, 'courseInput');
+    updateProgress();
+    showToast('Form cleared');
+  }
+
+  // ── Toast ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+</script>
+</body>
+</html>
